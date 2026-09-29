@@ -57,7 +57,10 @@
         memcpy(&__tbuf, (ptr), sizeof(type));                  \
         __tmp = __tbuf;                                        \
         (out) = (size_t) __tmp;                                \
-        if (__tmp & (1UL << (sizeof(__tmp) * CHAR_BIT - 1))) { \
+        /* test the top bit of the *64-bit* sign-extended value. 1UL is
+         * 32 bits on Windows (LLP64), so "1UL << 63" is UB there and
+         * MSVC folds it to 0 -- must use a 64-bit type for the shift. */ \
+        if (__tmp & (((size_t) 1) << (sizeof(__tmp) * CHAR_BIT - 1))) { \
             __sign = 1;                                        \
             out = ~(out);                                      \
         }                                                      \

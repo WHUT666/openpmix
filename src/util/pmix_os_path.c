@@ -34,6 +34,16 @@
 
 static const char *path_sep = PMIX_PATH_SEP;
 
+#ifdef _WIN32
+/* "C:\..." - a leading drive qualifier already anchors the path, so no
+ * separator may be emitted in front of it */
+static bool is_drive_qualified(const char *element)
+{
+    return (NULL != element && 0 != element[0] && ':' == element[1]
+            && ('\\' == element[2] || '/' == element[2]));
+}
+#endif
+
 char *pmix_os_path(int relative, ...)
 {
     va_list ap;
@@ -98,7 +108,11 @@ char *pmix_os_path(int relative, ...)
 
     va_start(ap, relative);
     while (NULL != (element = va_arg(ap, char *))) {
+#ifdef _WIN32
+        if (path_sep[0] != element[0] && !is_drive_qualified(element)) {
+#else
         if (path_sep[0] != element[0]) {
+#endif
             strcat(path, path_sep);
         }
         strcat(path, element);

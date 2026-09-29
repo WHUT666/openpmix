@@ -40,7 +40,9 @@
 
 #include "src/util/pmix_printf.h"
 
+#ifndef _MSC_VER
 extern char **environ;
+#endif
 
 static inline
 void pmix_bfrops_base_tma_value_destruct(pmix_value_t *v,

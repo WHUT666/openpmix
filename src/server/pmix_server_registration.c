@@ -1549,8 +1549,8 @@ void pmix_server_execute_collective(int sd, short args, void *cbdata)
         }
         cancel_collective_timer(trk);
         trk->host_called = true;
-        rc = pmix_host_server.connect(trk->pcs, trk->npcs, trk->info, trk->ninfo, trk->op_cbfunc,
-                                      trk);
+        rc = (pmix_host_server.connect)(trk->pcs, trk->npcs, trk->info, trk->ninfo, trk->op_cbfunc,
+                                        trk);
         if (PMIX_SUCCESS != rc && PMIX_OPERATION_SUCCEEDED != rc) {
             pmix_server_fail_collective(trk, rc);
         } else if (PMIX_OPERATION_SUCCEEDED == rc) {

@@ -143,7 +143,7 @@ static void ddes(tcp_device_t *p)
         free(p->address);
     }
 }
-static PMIX_CLASS_INSTANCE(tcp_device_t, pmix_list_item_t, dcon, ddes);
+PMIX_CLASS_INSTANCE_STATIC(tcp_device_t, pmix_list_item_t, dcon, ddes);
 
 static void tacon(tcp_available_ports_t *p)
 {
@@ -166,7 +166,7 @@ static void tades(tcp_available_ports_t *p)
         PMIx_Argv_free(p->ports);
     }
 }
-static PMIX_CLASS_INSTANCE(tcp_available_ports_t, pmix_list_item_t, tacon, tades);
+PMIX_CLASS_INSTANCE_STATIC(tcp_available_ports_t, pmix_list_item_t, tacon, tades);
 
 static void ttcon(tcp_port_tracker_t *p)
 {
@@ -201,7 +201,7 @@ static void ttdes(tcp_port_tracker_t *p)
         PMIx_Argv_free(p->ports);
     }
 }
-static PMIX_CLASS_INSTANCE(tcp_port_tracker_t, pmix_list_item_t, ttcon, ttdes);
+PMIX_CLASS_INSTANCE_STATIC(tcp_port_tracker_t, pmix_list_item_t, ttcon, ttdes);
 
 static void rescon(tcp_resource_t *p)
 {
@@ -215,7 +215,7 @@ static void resdes(tcp_resource_t *p)
     }
     PMIX_LIST_DESTRUCT(&p->resources);
 }
-static PMIX_CLASS_INSTANCE(tcp_resource_t, pmix_list_item_t, rescon, resdes);
+PMIX_CLASS_INSTANCE_STATIC(tcp_resource_t, pmix_list_item_t, rescon, resdes);
 
 static void ndcon(tcp_node_t *p)
 {
@@ -229,7 +229,7 @@ static void nddes(tcp_node_t *p)
     }
     PMIX_LIST_DESTRUCT(&p->resources);
 }
-static PMIX_CLASS_INSTANCE(tcp_node_t, pmix_list_item_t, ndcon, nddes);
+PMIX_CLASS_INSTANCE_STATIC(tcp_node_t, pmix_list_item_t, ndcon, nddes);
 
 static pmix_status_t tcp_init(void)
 {

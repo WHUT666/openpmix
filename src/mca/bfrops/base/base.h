@@ -340,7 +340,10 @@ PMIX_EXPORT PMIX_CLASS_DECLARATION(pmix_bfrop_type_info_t);
             break;                       \
         case PMIX_INT64:                 \
         case PMIX_UINT64:                \
-            (s) = SIZEOF_LONG;           \
+            /* int64_t/uint64_t are 8 bytes; SIZEOF_LONG is only 8 on     \
+             * LP64. On LLP64 (Windows) long is 4 bytes, so this must be  \
+             * SIZEOF_LONG_LONG, which is 8 on both data models. */       \
+            (s) = SIZEOF_LONG_LONG;      \
             break;                       \
         case PMIX_SIZE:                  \
             (s) = SIZEOF_SIZE_T;         \

@@ -81,7 +81,7 @@ static void nddes(pnet_node_t *p)
     }
     PMIX_BYTE_OBJECT_DESTRUCT(&p->endpt);
 }
-static PMIX_CLASS_INSTANCE(pnet_node_t, pmix_list_item_t, ndcon, nddes);
+PMIX_CLASS_INSTANCE_STATIC(pnet_node_t, pmix_list_item_t, ndcon, nddes);
 
 /* internal variables */
 static pmix_list_t mynodes;

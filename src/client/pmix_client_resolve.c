@@ -94,7 +94,7 @@ static void rdes(pmix_resolve_caddy_t *p)
         free(p->nodelist);
     }
 }
-static PMIX_CLASS_INSTANCE(pmix_resolve_caddy_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_resolve_caddy_t,
                            pmix_object_t,
                            rcon, rdes);
 

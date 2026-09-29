@@ -26,6 +26,7 @@
  */
 
 #include "src/include/pmix_config.h"
+#include <stdio.h>
 
 #include "src/class/pmix_list.h"
 #include "src/class/pmix_object.h"

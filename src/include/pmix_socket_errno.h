@@ -21,6 +21,16 @@
 
 #include <errno.h>
 
-#define pmix_socket_errno errno
+#ifdef _WIN32
+/* Winsock does not report errors through errno. The Windows compat
+ * layer linked into every PMIx binary (pmix_win32compat) maps
+ * WSAGetLastError() onto the corresponding POSIX errno value; every
+ * pmix_socket_errno test in the transport code expects those POSIX
+ * values regardless of which socket call produced the failure. */
+int opal_win32_socket_errno(void);
+#    define pmix_socket_errno opal_win32_socket_errno()
+#else
+#    define pmix_socket_errno errno
+#endif
 
 #endif /* PMIX_GET_ERROR_H */

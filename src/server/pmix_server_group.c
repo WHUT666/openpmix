@@ -136,7 +136,7 @@ static void gbdes(grp_block_t *p)
     PMIX_LIST_DESTRUCT(&p->mbrs);
     PMIX_LIST_DESTRUCT(&p->departed);
 }
-static PMIX_CLASS_INSTANCE(grp_block_t,
+PMIX_CLASS_INSTANCE_STATIC(grp_block_t,
                            pmix_list_item_t,
                            gbcon, gbdes);
 
@@ -179,7 +179,7 @@ static void gtdes(grp_trk_t *t)
     }
     PMIX_LIST_DESTRUCT(&t->local_cbs);
 }
-static PMIX_CLASS_INSTANCE(grp_trk_t,
+PMIX_CLASS_INSTANCE_STATIC(grp_trk_t,
                            pmix_list_item_t,
                            gtcon, gtdes);
 
@@ -1330,7 +1330,7 @@ static void invdes(pmix_server_invite_t *p)
         PMIX_INFO_FREE(p->ctxreq, p->nctxreq);
     }
 }
-static PMIX_CLASS_INSTANCE(pmix_server_invite_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_server_invite_t,
                            pmix_list_item_t,
                            invcon, invdes);
 
@@ -1547,7 +1547,7 @@ typedef struct {
     size_t ctxid;
     bool have_ctxid;
 } invite_ctxid_caddy_t;
-static PMIX_CLASS_INSTANCE(invite_ctxid_caddy_t,
+PMIX_CLASS_INSTANCE_STATIC(invite_ctxid_caddy_t,
                            pmix_object_t,
                            NULL, NULL);
 

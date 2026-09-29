@@ -26,7 +26,7 @@
 
 BEGIN_C_DECLS
 
-extern pmix_ptl_base_component_t pmix_mca_ptl_server_component;
+extern PMIX_EXPORT pmix_ptl_base_component_t pmix_mca_ptl_server_component;
 
 extern pmix_ptl_module_t pmix_ptl_server_module;
 

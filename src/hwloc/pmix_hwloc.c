@@ -1290,7 +1290,7 @@ static void dvdes(pmix_devdist_item_t *p)
 {
     PMIX_DEVICE_DIST_DESTRUCT(&p->dist);
 }
-static PMIX_CLASS_INSTANCE(pmix_devdist_item_t, pmix_list_item_t, dvcon, dvdes);
+PMIX_CLASS_INSTANCE_STATIC(pmix_devdist_item_t, pmix_list_item_t, dvcon, dvdes);
 
 typedef struct {
     hwloc_obj_osdev_type_t hwtype;
@@ -2279,7 +2279,7 @@ static void cndcon(pmix_devcand_t *p)
     p->type = PMIX_DEVTYPE_UNKNOWN;
     p->named = false;
 }
-static PMIX_CLASS_INSTANCE(pmix_devcand_t, pmix_list_item_t, cndcon, NULL);
+PMIX_CLASS_INSTANCE_STATIC(pmix_devcand_t, pmix_list_item_t, cndcon, NULL);
 
 /* Order by PCI bus id, with a device that has no PCI ancestor sorting last
  * by name.  The busid is rendered zero-padded and fixed-width, so comparing

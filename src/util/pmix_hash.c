@@ -156,7 +156,7 @@ static void pddes(pmix_proc_data_t *p)
     }
     PMIX_RELEASE(p->quals);
 }
-static PMIX_CLASS_INSTANCE(pmix_proc_data_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_proc_data_t,
                            pmix_object_t,
                            pdcon, pddes);
 

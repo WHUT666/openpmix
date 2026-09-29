@@ -128,7 +128,7 @@ static void tades(tuple_array_item_t *p)
         free(p->project);
     }
 }
-static PMIX_CLASS_INSTANCE(tuple_array_item_t,
+PMIX_CLASS_INSTANCE_STATIC(tuple_array_item_t,
                            pmix_list_item_t,
                            tacon, tades);
 
@@ -186,7 +186,7 @@ static void tuple_list_item_destructor(tuple_list_item_t *obj)
     }
     PMIX_LIST_DESTRUCT(&(obj->tli_processes));
 }
-static PMIX_CLASS_INSTANCE(tuple_list_item_t,
+PMIX_CLASS_INSTANCE_STATIC(tuple_list_item_t,
                            pmix_list_item_t,
                            tuple_list_item_constructor,
                            tuple_list_item_destructor);

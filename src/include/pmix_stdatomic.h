@@ -31,6 +31,26 @@
  * configure error into a pile of unknown-type errors deep in the build. */
 #include <stdatomic.h>
 
+#if defined(_MSC_VER)
+/* MSVC has full C11 atomics via <stdatomic.h> (with /std:c11) but no
+ * GNU-style __atomic_* builtins -- and, unlike the GCC/Clang builtins,
+ * its atomic_* generics demand an _Atomic-qualified operand while the
+ * users below pass plain int/bool addresses.  Map the handful used here
+ * onto the Interlocked intrinsics, which are always fully ordered on
+ * the targets MSVC supports (safe upper bound for both RELAXED and
+ * SEQ_CST callers). */
+#    include <intrin.h>
+#    define __ATOMIC_RELAXED memory_order_relaxed
+#    define __ATOMIC_SEQ_CST memory_order_seq_cst
+#    define __atomic_store_n(p, v, o) \
+        ((void) _InterlockedExchange((volatile long *) (p), (long) (v)))
+#    define __atomic_load_n(p, o) ((int) _InterlockedOr((volatile long *) (p), 0))
+#    define __atomic_fetch_add(p, v, o) \
+        ((int) _InterlockedExchangeAdd((volatile long *) (p), (long) (v)))
+#    define __atomic_test_and_set(p, o) (_InterlockedExchange8((volatile char *) (p), 1) != 0)
+#    define __atomic_clear(p, o) ((void) _InterlockedExchange8((volatile char *) (p), 0))
+#endif
+
 typedef _Atomic bool pmix_atomic_bool_t;
 typedef _Atomic int32_t pmix_atomic_int32_t;
 typedef _Atomic uint32_t pmix_atomic_uint32_t;

@@ -258,7 +258,7 @@ typedef uint8_t pmix_cmd_t;
 
 
 /* provide a "pretty-print" function for cmds */
-const char *pmix_command_string(pmix_cmd_t cmd);
+PMIX_EXPORT const char *pmix_command_string(pmix_cmd_t cmd);
 
 /* provide a hook to init tool data */
 PMIX_EXPORT extern pmix_status_t pmix_tool_init_info(void);

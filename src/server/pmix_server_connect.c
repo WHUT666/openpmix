@@ -740,7 +740,7 @@ pmix_status_t pmix_server_connect(pmix_server_caddy_t *cd,
             goto cleanup;
         } else {
             trk->host_called = true;
-            rc = pmix_host_server.connect(trk->pcs, trk->npcs, trk->info, trk->ninfo, cbfunc, trk);
+            rc = (pmix_host_server.connect)(trk->pcs, trk->npcs, trk->info, trk->ninfo, cbfunc, trk);
             if (PMIX_SUCCESS != rc && PMIX_OPERATION_SUCCEEDED != rc) {
                 /* clear the caddy from this tracker so it can be
                  * released upon return - the switchyard will send an

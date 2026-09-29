@@ -15,6 +15,7 @@
 #include "src/include/pmix_config.h"
 
 #include "pmix_common.h"
+#include <stdio.h>
 #include "src/util/pmix_output.h"
 #include "src/util/pmix_printf.h"
 

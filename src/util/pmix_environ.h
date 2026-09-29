@@ -171,6 +171,9 @@ PMIX_EXPORT pmix_status_t pmix_util_harvest_envars(char **incvars, char **excvar
    libraries.  Handle that care here... */
 #ifdef HAVE__NSGETENVIRON
 #    define environ (*_NSGetEnviron())
+#elif defined(_MSC_VER)
+/* <stdlib.h> already supplies environ via (*__p__environ()); a bare
+ * extern here would turn into a conflicting function declaration. */
 #else
 extern char **environ;
 #endif

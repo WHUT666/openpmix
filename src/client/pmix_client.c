@@ -319,7 +319,7 @@ static void hddes(pmix_held_delete_t *p)
         free(p->key);
     }
 }
-static PMIX_CLASS_INSTANCE(pmix_held_delete_t, pmix_list_item_t, hdcon, hddes);
+PMIX_CLASS_INSTANCE_STATIC(pmix_held_delete_t, pmix_list_item_t, hdcon, hddes);
 
 static pmix_list_t pmix_client_held_deletes = PMIX_LIST_STATIC_INIT(pmix_client_held_deletes);
 

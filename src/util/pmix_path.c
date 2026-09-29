@@ -78,6 +78,7 @@
 #include "src/util/pmix_argv.h"
 #include "src/util/pmix_basename.h"
 #include "src/util/pmix_os_path.h"
+#include "src/util/pmix_printf.h"
 #include "src/util/pmix_output.h"
 #include "src/util/pmix_path.h"
 
@@ -111,6 +112,17 @@ bool pmix_path_is_absolute(const char *path)
     if (PMIX_PATH_SEP[0] == *path) {
         return true;
     }
+#ifdef _WIN32
+    /* drive-qualified ("C:\...") and rooted-relative ("/..." or "\...")
+     * paths are all absolute to Windows */
+    if (':' == path[1] && 0 != *path && (('/' == path[2] || '\\' == path[2])
+                                         || 0 == path[2])) {
+        return true;
+    }
+    if ('/' == *path || '\\' == *path) {
+        return true;
+    }
+#endif
     return false;
 }
 
@@ -260,6 +272,13 @@ char *pmix_path_access(char *fname, char *path, int mode)
     if (NULL == fname) {
         return NULL;
     }
+#ifdef _WIN32
+    /* Windows has no execute permission bit, and the MSVCRT _access
+     * rejects any mode containing bits other than R_OK|W_OK via its
+     * invalid-parameter handler (terminating the process). An existing
+     * file is as "executable" as Windows can express. */
+    mode &= ~X_OK;
+#endif
 
     /* Allocate space for the full pathname. */
     if (NULL == path) {
@@ -271,6 +290,26 @@ char *pmix_path_access(char *fname, char *path, int mode)
         return NULL;
 
     if (0 != access(fullpath, mode)) {
+#ifdef _WIN32
+        /* Windows executables carry an extension; when the caller did
+         * not supply one, probe the usual executable extensions before
+         * giving up ("ssh" must find "ssh.exe" in each dir). */
+        if (NULL == strrchr(fname, '.')) {
+            static const char *exts[] = {".exe", ".bat", ".cmd", ".com", NULL};
+            for (int e = 0; exts[e]; ++e) {
+                char *try_ext;
+                pmix_asprintf(&try_ext, "%s%s", fullpath, exts[e]);
+                if (NULL == try_ext) {
+                    continue;
+                }
+                if (0 == access(try_ext, mode)) {
+                    free(fullpath);
+                    return try_ext;
+                }
+                free(try_ext);
+            }
+        }
+#endif
         free(fullpath);
         return NULL;
     }

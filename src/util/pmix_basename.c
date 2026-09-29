@@ -55,13 +55,22 @@ static inline char *pmix_find_last_path_separator(const char *filename, size_t n
 
     /* First skip the latest separators */
     for (; p >= filename; p--) {
+#ifdef _WIN32
+        /* Windows accepts both '/' and '\\' as separators */
+        if ('\\' != *p && '/' != *p) {
+#else
         if (*p != PMIX_PATH_SEP[0]) {
+#endif
             break;
         }
     }
 
     for (; p >= filename; p--) {
+#ifdef _WIN32
+        if ('\\' == *p || '/' == *p) {
+#else
         if (*p == PMIX_PATH_SEP[0]) {
+#endif
             return p;
         }
     }
@@ -93,7 +102,11 @@ char *pmix_basename(const char *filename)
     }
     if (1 < strlen(tmp)) {
         for (i = strlen(tmp) - 1; i > 0; --i) {
+#ifdef _WIN32
+            if ('\\' == tmp[i] || '/' == tmp[i]) {
+#else
             if (sep == tmp[i]) {
+#endif
                 tmp[i] = '\0';
             } else {
                 break;

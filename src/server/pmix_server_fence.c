@@ -91,7 +91,7 @@ static void bufdes(rank_blob_t *p)
         PMIX_RELEASE(p->buf);
     }
 }
-static PMIX_CLASS_INSTANCE(rank_blob_t,
+PMIX_CLASS_INSTANCE_STATIC(rank_blob_t,
                            pmix_list_item_t,
                            bufcon, bufdes);
 
@@ -2294,7 +2294,7 @@ void pmix_server_trk_peer_lost(pmix_peer_t *peer)
                         continue;
                     }
                     trk->host_called = true;
-                    rc = pmix_host_server.connect(trk->pcs, trk->npcs, trk->info,
+                    rc = (pmix_host_server.connect)(trk->pcs, trk->npcs, trk->info,
                                                   trk->ninfo, trk->op_cbfunc, trk);
                     if (PMIX_SUCCESS != rc && PMIX_OPERATION_SUCCEEDED != rc) {
                         pmix_server_fail_collective(trk, rc);

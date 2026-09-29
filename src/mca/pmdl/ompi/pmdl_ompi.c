@@ -86,7 +86,7 @@ static void nscon(pmdl_nspace_t *p)
     p->local_size = UINT32_MAX;
     p->num_apps = UINT32_MAX;
 }
-static PMIX_CLASS_INSTANCE(pmdl_nspace_t,
+PMIX_CLASS_INSTANCE_STATIC(pmdl_nspace_t,
                            pmix_list_item_t,
                            nscon, NULL);
 
@@ -112,7 +112,7 @@ static void cdes(pmdl_cache_t *p)
 {
     PMIX_LIST_DESTRUCT(&p->results);
 }
-static PMIX_CLASS_INSTANCE(pmdl_cache_t,
+PMIX_CLASS_INSTANCE_STATIC(pmdl_cache_t,
                            pmix_list_item_t,
                            ccon, cdes);
 

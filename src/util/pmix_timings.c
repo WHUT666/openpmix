@@ -57,7 +57,7 @@ pmix_timing_event_t *pmix_timing_event_alloc(pmix_timing_t *t);
 void pmix_timing_init(pmix_timing_t *t);
 pmix_timing_prep_t pmix_timing_prep_ev(pmix_timing_t *t, const char *fmt, ...);
 
-static PMIX_CLASS_INSTANCE(pmix_timing_event_t, pmix_list_item_t, NULL, NULL);
+PMIX_CLASS_INSTANCE_STATIC(pmix_timing_event_t, pmix_list_item_t, NULL, NULL);
 
 /* "<nspace>:<rank>", once somebody tells us - see pmix_init_id(). */
 static char *jobid = NULL;

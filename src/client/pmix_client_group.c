@@ -153,7 +153,7 @@ static void wscon(watch_send_t *p)
     p->cbfunc = NULL;
     p->cbdata = NULL;
 }
-static PMIX_CLASS_INSTANCE(watch_send_t, pmix_object_t, wscon, NULL);
+PMIX_CLASS_INSTANCE_STATIC(watch_send_t, pmix_object_t, wscon, NULL);
 
 /* callback for wait completion */
 static void construct_cbfunc(struct pmix_peer_t *pr,

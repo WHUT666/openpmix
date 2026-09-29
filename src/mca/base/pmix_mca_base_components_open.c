@@ -299,18 +299,20 @@ int pmix_mca_base_show_load_errors_finalize(void)
 int pmix_mca_base_framework_components_open(pmix_mca_base_framework_t *framework,
                                             pmix_mca_base_open_flag_t flags)
 {
+    int ret = PMIX_SUCCESS;
     /* Open flags are not used at this time. Suppress compiler warning. */
     if (flags & PMIX_MCA_BASE_OPEN_FIND_COMPONENTS) {
         bool open_dso_components = !(flags & PMIX_MCA_BASE_OPEN_STATIC_ONLY);
         /* Find and load requested components */
-        int ret = pmix_mca_base_component_find(NULL, framework, false, open_dso_components);
+        ret = pmix_mca_base_component_find(NULL, framework, false, open_dso_components);
         if (PMIX_SUCCESS != ret) {
             return ret;
         }
     }
 
     /* Open all registered components */
-    return open_components(framework);
+    ret = open_components(framework);
+    return ret;
 }
 
 /*

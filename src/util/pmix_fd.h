@@ -106,6 +106,16 @@ PMIX_EXPORT bool pmix_fd_is_chardev(int fd);
 PMIX_EXPORT bool pmix_fd_is_blkdev(int fd);
 
 /**
+ * Convenience function to check if fd points to a pipe/FIFO.
+ *
+ * @param fd File descriptor
+ *
+ * @returns true if "fd" points to a pipe or FIFO.
+ * @returns false otherwise (including when "fd" cannot be fstat'd).
+ */
+PMIX_EXPORT bool pmix_fd_is_fifo(int fd);
+
+/**
  * Close all open file descriptors other than stdin/out/err prior to
  * exec'ing a new binary.
  *

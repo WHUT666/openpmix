@@ -84,7 +84,7 @@ static void chdes(cnct_hdlr_t *p)
         PMIX_INFO_FREE(p->info, p->ninfo);
     }
 }
-static PMIX_CLASS_INSTANCE(cnct_hdlr_t,
+PMIX_CLASS_INSTANCE_STATIC(cnct_hdlr_t,
                            pmix_object_t,
                            chcon, chdes);
 

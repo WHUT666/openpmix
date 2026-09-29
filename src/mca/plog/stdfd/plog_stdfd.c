@@ -82,7 +82,7 @@ static void pddes(pmix_iof_deliver_t *p)
         free(p->bo.bytes);
     }
 }
-static PMIX_CLASS_INSTANCE(pmix_iof_deliver_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_iof_deliver_t,
                            pmix_object_t,
                            pdcon, pddes);
 

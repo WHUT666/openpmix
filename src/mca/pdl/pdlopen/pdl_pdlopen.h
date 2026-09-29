@@ -37,6 +37,6 @@ typedef struct {
     char **filename_suffixes;
 } pmix_pdl_pdlopen_component_t;
 
-extern pmix_pdl_pdlopen_component_t pmix_mca_pdl_pdlopen_component;
+extern PMIX_EXPORT pmix_pdl_pdlopen_component_t pmix_mca_pdl_pdlopen_component;
 
 #endif /* PMIX_PDL_PDLOPEN */

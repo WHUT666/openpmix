@@ -196,7 +196,11 @@ typedef struct event pmix_event_t;
 #define pmix_event_base_free(b) event_base_free(b)
 
 /* thread support APIs */
-#define pmix_event_use_threads() evthread_use_pthreads()
+#if defined(_WIN32)
+#    define pmix_event_use_threads() evthread_use_windows_threads()
+#else
+#    define pmix_event_use_threads() evthread_use_pthreads()
+#endif
 #define pmix_event_free(x)       event_free(x)
 #define pmix_event_get_signal(x) event_get_signal(x)
 

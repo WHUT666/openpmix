@@ -66,7 +66,7 @@ static void ades(pmix_alloc_caddy_t *p)
 {
     PMIX_DESTRUCT_LOCK(&p->lock);
 }
-static PMIX_CLASS_INSTANCE(pmix_alloc_caddy_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_alloc_caddy_t,
                            pmix_object_t,
                            acon, ades);
 
@@ -440,7 +440,7 @@ static void rbcon(pmix_rb_caddy_t *p)
     p->cbfunc = NULL;
     p->cbdata = NULL;
 }
-static PMIX_CLASS_INSTANCE(pmix_rb_caddy_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_rb_caddy_t,
                            pmix_object_t,
                            rbcon, NULL);
 

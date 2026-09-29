@@ -110,6 +110,7 @@ static int if_bsdx_open(void)
         pmix_pif_t *intf;
         struct in_addr a4;
 
+
         /* getifaddrs(3) leaves ifa_addr NULL for an interface that carries
          * no address at all, so it cannot be dereferenced unchecked */
         if (NULL == cur_ifaddrs->ifa_addr) {
@@ -149,7 +150,11 @@ static int if_bsdx_open(void)
         intf->if_index = pmix_list_get_size(&pmix_if_list) + 1;
         ((struct sockaddr_in *) &intf->if_addr)->sin_addr = a4;
         ((struct sockaddr_in *) &intf->if_addr)->sin_family = AF_INET;
+#ifdef HAVE_STRUCT_SOCKADDR_SA_LEN
+        /* BSD keeps the sockaddr length inside the struct; winsock
+         * has no sa_len member */
         ((struct sockaddr_in *) &intf->if_addr)->sin_len = cur_ifaddrs->ifa_addr->sa_len;
+#endif
 
         /* store the netmask as a CIDR prefix length.  ifa_netmask is NULL
          * when the address carries no mask; treat that as a host route. */

@@ -312,6 +312,13 @@ struct pmix_class_t {
     pmix_destruct_t *cls_destruct_array;
     /**< array of parent class destructors */
     size_t cls_sizeof; /**< size of an object instance */
+#if defined(_MSC_VER)
+    /* MSVC cannot form the address of __declspec(dllimport) data inside
+     * a static initializer, so a class whose parent descriptor lives in
+     * another DLL stores a resolver thunk here instead; resolved lazily
+     * by pmix_class_initialize(). */
+    pmix_class_t *(*cls_parent_resolver)(void);
+#endif
 };
 
 /**
@@ -340,39 +347,81 @@ PMIX_EXPORT extern pmix_atomic_int32_t pmix_class_init_epoch;
  *
  * @param NAME   Name of the class to initialize
  */
+/* MSVC cannot form the address of __declspec(dllimport) data inside a
+ * static initializer, so objects statically initialized with a class
+ * descriptor from another DLL must leave obj_class NULL.  The class
+ * pointer is only consumed by pmix_obj_run_constructors/destructors
+ * (NULL-guarded below) and by PMIX_CONSTRUCT, which assigns it first. */
 #if PMIX_ENABLE_DEBUG
-#    define PMIX_OBJ_STATIC_INIT(BASE_CLASS)        \
-        {                                           \
-            .obj_magic_id = PMIX_OBJ_MAGIC_ID,      \
-            .obj_class = PMIX_CLASS(BASE_CLASS),    \
-            .obj_reference_count = 1,               \
-            .obj_tma = {                            \
-                .tma_malloc = NULL,                 \
-                .tma_calloc = NULL,                 \
-                .tma_realloc = NULL,                \
-                .tma_strdup = NULL,                 \
-                .tma_free = NULL,                   \
-                .data_context = NULL,               \
-                .data_ptr = NULL                    \
-            },                                      \
-            .cls_init_file_name = __FILE__,         \
-            .cls_init_lineno = __LINE__             \
-        }
+#    if defined(_MSC_VER)
+#        define PMIX_OBJ_STATIC_INIT(BASE_CLASS)        \
+            {                                           \
+                .obj_magic_id = PMIX_OBJ_MAGIC_ID,      \
+                .obj_class = NULL,                      \
+                .obj_reference_count = 1,               \
+                .obj_tma = {                            \
+                    .tma_malloc = NULL,                 \
+                    .tma_calloc = NULL,                 \
+                    .tma_realloc = NULL,                \
+                    .tma_strdup = NULL,                 \
+                    .tma_free = NULL,                   \
+                    .data_context = NULL,               \
+                    .data_ptr = NULL                    \
+                },                                      \
+                .cls_init_file_name = __FILE__,         \
+                .cls_init_lineno = __LINE__             \
+            }
+#    else
+#        define PMIX_OBJ_STATIC_INIT(BASE_CLASS)        \
+            {                                           \
+                .obj_magic_id = PMIX_OBJ_MAGIC_ID,      \
+                .obj_class = PMIX_CLASS(BASE_CLASS),    \
+                .obj_reference_count = 1,               \
+                .obj_tma = {                            \
+                    .tma_malloc = NULL,                 \
+                    .tma_calloc = NULL,                 \
+                    .tma_realloc = NULL,                \
+                    .tma_strdup = NULL,                 \
+                    .tma_free = NULL,                   \
+                    .data_context = NULL,               \
+                    .data_ptr = NULL                    \
+                },                                      \
+                .cls_init_file_name = __FILE__,         \
+                .cls_init_lineno = __LINE__             \
+            }
+#    endif
 #else
-#    define PMIX_OBJ_STATIC_INIT(BASE_CLASS)        \
-        {                                           \
-            .obj_class = PMIX_CLASS(BASE_CLASS),    \
-            .obj_reference_count = 1,               \
-            .obj_tma = {                            \
-                .tma_malloc = NULL,                 \
-                .tma_calloc = NULL,                 \
-                .tma_realloc = NULL,                \
-                .tma_strdup = NULL,                 \
-                .tma_free = NULL,                   \
-                .data_context = NULL,               \
-                .data_ptr = NULL                    \
-            }                                       \
-        }
+#    if defined(_MSC_VER)
+#        define PMIX_OBJ_STATIC_INIT(BASE_CLASS)        \
+            {                                           \
+                .obj_class = NULL,                      \
+                .obj_reference_count = 1,               \
+                .obj_tma = {                            \
+                    .tma_malloc = NULL,                 \
+                    .tma_calloc = NULL,                 \
+                    .tma_realloc = NULL,                \
+                    .tma_strdup = NULL,                 \
+                    .tma_free = NULL,                   \
+                    .data_context = NULL,               \
+                    .data_ptr = NULL                    \
+                }                                       \
+            }
+#    else
+#        define PMIX_OBJ_STATIC_INIT(BASE_CLASS)        \
+            {                                           \
+                .obj_class = PMIX_CLASS(BASE_CLASS),    \
+                .obj_reference_count = 1,               \
+                .obj_tma = {                            \
+                    .tma_malloc = NULL,                 \
+                    .tma_calloc = NULL,                 \
+                    .tma_realloc = NULL,                \
+                    .tma_strdup = NULL,                 \
+                    .tma_free = NULL,                   \
+                    .data_context = NULL,               \
+                    .data_ptr = NULL                    \
+                }                                       \
+            }
+#    endif
 #endif
 
 /**
@@ -416,16 +465,68 @@ struct pmix_object_t {
  *
  * Put this in NAME.c
  */
-#define PMIX_CLASS_INSTANCE(NAME, PARENT, CONSTRUCTOR, DESTRUCTOR) \
-    pmix_class_t NAME##_class = {#NAME,                            \
-                                 PMIX_CLASS(PARENT),               \
-                                 (pmix_construct_t) CONSTRUCTOR,   \
-                                 (pmix_destruct_t) DESTRUCTOR,     \
-                                 0,                                \
-                                 0,                                \
-                                 NULL,                             \
-                                 NULL,                             \
-                                 sizeof(NAME)}
+#if defined(_MSC_VER)
+/* MSVC cannot take the address of __declspec(dllimport) data inside a
+ * static initializer, so a class whose parent descriptor lives in a
+ * different DLL cannot be constant-initialized.  Emit the descriptor
+ * with a NULL parent plus a resolver thunk that returns the parent
+ * address at run time; pmix_class_initialize() applies it on first use.
+ * The resolver is emitted before the class object because the object
+ * initializer references it; callers that need file-local storage use
+ * PMIX_CLASS_INSTANCE_STATIC.
+ */
+#    define PMIX_CLASS_INSTANCE(NAME, PARENT, CONSTRUCTOR, DESTRUCTOR)       \
+        pmix_class_t *NAME##_class_parent_resolver(void)                     \
+        {                                                                    \
+            return PMIX_CLASS(PARENT);                                       \
+        }                                                                    \
+        pmix_class_t NAME##_class = {#NAME,                                  \
+                                     NULL,                                   \
+                                     (pmix_construct_t) CONSTRUCTOR,         \
+                                     (pmix_destruct_t) DESTRUCTOR,           \
+                                     0,                                      \
+                                     0,                                      \
+                                     NULL,                                   \
+                                     NULL,                                   \
+                                     sizeof(NAME),                           \
+                                     NAME##_class_parent_resolver}
+#    define PMIX_CLASS_INSTANCE_STATIC(NAME, PARENT, CONSTRUCTOR, DESTRUCTOR) \
+        static pmix_class_t *NAME##_class_parent_resolver(void)               \
+        {                                                                     \
+            return PMIX_CLASS(PARENT);                                        \
+        }                                                                     \
+        static pmix_class_t NAME##_class = {#NAME,                            \
+                                            NULL,                             \
+                                            (pmix_construct_t) CONSTRUCTOR,   \
+                                            (pmix_destruct_t) DESTRUCTOR,     \
+                                            0,                                \
+                                            0,                                \
+                                            NULL,                             \
+                                            NULL,                             \
+                                            sizeof(NAME),                     \
+                                            NAME##_class_parent_resolver}
+#else
+#    define PMIX_CLASS_INSTANCE(NAME, PARENT, CONSTRUCTOR, DESTRUCTOR) \
+        pmix_class_t NAME##_class = {#NAME,                            \
+                                     PMIX_CLASS(PARENT),               \
+                                     (pmix_construct_t) CONSTRUCTOR,   \
+                                     (pmix_destruct_t) DESTRUCTOR,     \
+                                     0,                                \
+                                     0,                                \
+                                     NULL,                             \
+                                     NULL,                             \
+                                     sizeof(NAME)}
+#    define PMIX_CLASS_INSTANCE_STATIC(NAME, PARENT, CONSTRUCTOR, DESTRUCTOR) \
+        static pmix_class_t NAME##_class = {#NAME,                            \
+                                            PMIX_CLASS(PARENT),               \
+                                            (pmix_construct_t) CONSTRUCTOR,   \
+                                            (pmix_destruct_t) DESTRUCTOR,     \
+                                            0,                                \
+                                            0,                                \
+                                            NULL,                             \
+                                            NULL,                             \
+                                            sizeof(NAME)}
+#endif
 
 /**
  * Declaration for class descriptor
@@ -701,6 +802,14 @@ static inline void pmix_obj_run_destructors(pmix_object_t *object)
 {
     pmix_destruct_t *cls_destruct;
 
+#if defined(_MSC_VER)
+    /* Windows objects initialized via PMIX_OBJ_STATIC_INIT carry a
+     * NULL class (the address of dllimport'd data is not a constant
+     * expression); they have no destructors to run. */
+    if (NULL == object->obj_class) {
+        return;
+    }
+#endif
     assert(NULL != object->obj_class);
 
     cls_destruct = object->obj_class->cls_destruct_array;

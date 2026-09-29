@@ -60,7 +60,7 @@ static void atrkdes(pmix_attribute_trk_t *p)
     }
     PMIx_Argv_free(p->attrs);
 }
-static PMIX_CLASS_INSTANCE(pmix_attribute_trk_t, pmix_list_item_t, atrkcon, atrkdes);
+PMIX_CLASS_INSTANCE_STATIC(pmix_attribute_trk_t, pmix_list_item_t, atrkcon, atrkdes);
 
 PMIX_EXPORT void pmix_init_registered_attrs(void)
 {

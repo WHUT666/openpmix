@@ -1073,7 +1073,7 @@ static void cnopdes(pmix_ptl_connect_op_t *p)
     }
     free(p->msg);
 }
-static PMIX_CLASS_INSTANCE(pmix_ptl_connect_op_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_ptl_connect_op_t,
                            pmix_list_item_t,
                            cnopcon, cnopdes);
 

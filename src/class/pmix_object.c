@@ -134,6 +134,13 @@ void pmix_class_initialize(pmix_class_t *cls)
     cls_construct_array_count = 0;
     cls_destruct_array_count = 0;
     for (c = cls; c; c = c->cls_parent) {
+#if defined(_MSC_VER)
+        /* MSVC: cls_parent is NULL until resolved here -- the descriptor
+         * carries a resolver thunk instead of an imported-data address. */
+        if (NULL == c->cls_parent && NULL != c->cls_parent_resolver) {
+            c->cls_parent = c->cls_parent_resolver();
+        }
+#endif
         if (NULL != c->cls_construct) {
             cls_construct_array_count++;
         }

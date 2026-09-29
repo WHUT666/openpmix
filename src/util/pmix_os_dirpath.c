@@ -468,6 +468,26 @@ static int dirpath_ensure_mode(const char *path, const mode_t mode)
     struct stat buf;
     int fd, ret;
 
+#ifdef _WIN32
+    /* Windows cannot open() a directory, and _stat reports no POSIX
+     * group/other mode bits to enforce - existence as a directory is
+     * the only meaningful check */
+    PMIX_HIDE_UNUSED_PARAMS(mode);
+    if (0 != stat(path, &buf)) {
+        if (ENOENT == errno) {
+            return PMIX_ERR_NOT_FOUND;
+        }
+        pmix_show_help("help-pmix-util.txt", "mkdir-failed", true,
+                       path, strerror(errno));
+        return PMIX_ERR_SILENT;
+    }
+    if (!(buf.st_mode & S_IFDIR)) {
+        pmix_show_help("help-pmix-util.txt", "mkdir-failed", true,
+                       path, strerror(ENOTDIR));
+        return PMIX_ERR_SILENT;
+    }
+    return PMIX_SUCCESS;
+#else
     fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
     if (0 > fd) {
         if (ENOENT == errno) {
@@ -497,6 +517,7 @@ static int dirpath_ensure_mode(const char *path, const mode_t mode)
     }
     close(fd);
     return PMIX_SUCCESS;
+#endif
 }
 
 static int dirpath_create(const char *path, const mode_t mode)

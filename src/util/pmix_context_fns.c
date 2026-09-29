@@ -165,7 +165,13 @@ pmix_status_t pmix_util_check_context_app(char **incmd,
         *incmd = tmp;
     } else {
         free(tmp);
+#ifdef _WIN32
+        /* Windows has no execute bit; _access(X_OK) alone triggers the
+         * MSVCRT invalid-parameter handler, so test existence instead */
+        if (0 != access(cmd, F_OK)) {
+#else
         if (0 != access(cmd, X_OK)) {
+#endif
             return PMIX_ERR_EXE_NOT_ACCESSIBLE;
         }
     }

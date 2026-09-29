@@ -376,8 +376,13 @@ typedef PMIX_PTRDIFF_TYPE ptrdiff_t;
 /*
  * Set the compile-time path-separator on this system and variable separator
  */
-#    define PMIX_PATH_SEP "/"
-#    define PMIX_ENV_SEP  ':'
+#    if defined(_WIN32)
+#        define PMIX_PATH_SEP "\\"
+#        define PMIX_ENV_SEP  ';'
+#    else
+#        define PMIX_PATH_SEP "/"
+#        define PMIX_ENV_SEP  ':'
+#    endif
 
 /*
  * printf functions for portability (only when building PMIx)

@@ -172,6 +172,16 @@ bool pmix_fd_is_blkdev(int fd)
     return S_ISBLK(buf.st_mode);
 }
 
+bool pmix_fd_is_fifo(int fd)
+{
+    struct stat buf;
+    /* coverity[TOCTOU] */
+    if (fstat(fd, &buf)) {
+        return false;
+    }
+    return S_ISFIFO(buf.st_mode);
+}
+
 #if PMIX_ENABLE_IPV6
 static char str[INET6_ADDRSTRLEN];
 #else

@@ -395,7 +395,7 @@ static void epides(pmix_srvr_epi_caddy_t *p)
     PMIX_LIST_DESTRUCT(&p->newdirs);
     PMIX_LIST_DESTRUCT(&p->newfiles);
 }
-static PMIX_CLASS_INSTANCE(pmix_srvr_epi_caddy_t, pmix_list_item_t, epicon, epides);
+PMIX_CLASS_INSTANCE_STATIC(pmix_srvr_epi_caddy_t, pmix_list_item_t, epicon, epides);
 
 /* A directory already registered on a target epilog whose flags this
  * request would widen, per the RFC precedence rule. Staged rather than
@@ -406,7 +406,7 @@ typedef struct {
     pmix_list_item_t super;
     pmix_cleanup_dir_t *dir;
 } pmix_srvr_epi_upgrade_t;
-static PMIX_CLASS_INSTANCE(pmix_srvr_epi_upgrade_t, pmix_list_item_t, NULL, NULL);
+PMIX_CLASS_INSTANCE_STATIC(pmix_srvr_epi_upgrade_t, pmix_list_item_t, NULL, NULL);
 
 /* Is path already named on this list of cleanup files? Every entry
  * carries a non-NULL path by construction, so the strcmp is unguarded. */

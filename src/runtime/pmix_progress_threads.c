@@ -96,7 +96,7 @@ static void tracker_destructor(pmix_progress_tracker_t *p)
     }
 }
 
-static PMIX_CLASS_INSTANCE(pmix_progress_tracker_t,
+PMIX_CLASS_INSTANCE_STATIC(pmix_progress_tracker_t,
                            pmix_list_item_t,
                            tracker_constructor,
                            tracker_destructor);
