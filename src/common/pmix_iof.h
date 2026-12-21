@@ -183,9 +183,34 @@ PMIX_EXPORT PMIX_CLASS_DECLARATION(pmix_iof_pending_t);
 
 static inline bool pmix_iof_fd_always_ready(int fd)
 {
+#ifdef _WIN32
+    /* libevent's win32 backend is a Winsock select(): it can only watch
+     * SOCKETs.  Handing it any other descriptor - a pipe, the console,
+     * NUL, a disk file - makes select() fail with WSAENOTSOCK, which
+     * fails the whole dispatch, so the event loop returns an error on
+     * every pass and never runs another event or timer: the progress
+     * thread is dead and the launcher hangs.  That is what happened as
+     * soon as stdin or stdout was a pipe (fstat says FIFO, which the
+     * POSIX test below does not count as always ready).  IOF descriptors
+     * are never sockets, so on Windows every one of them is driven by
+     * the evtimer path.  Reads stay non-blocking through the compat
+     * layer's O_NONBLOCK emulation (PeekNamedPipe for pipes, a console
+     * input probe for consoles); see PMIX_IOF_WIN32_POLL_USEC for the
+     * back-off that keeps an idle descriptor from spinning. */
+    (void) fd;
+    return true;
+#else
     return pmix_fd_is_regular(fd) || (pmix_fd_is_chardev(fd) && !isatty(fd))
            || pmix_fd_is_blkdev(fd);
+#endif
 }
+
+#ifdef _WIN32
+/* Re-poll interval for a timer-driven read that found nothing to read.
+ * A read that returned data re-arms immediately, so a busy stream is
+ * drained at full speed; only an idle one is polled at this rate. */
+#define PMIX_IOF_WIN32_POLL_USEC 10000
+#endif
 
 #define PMIX_IOF_SINK_BLOCKSIZE (1024)
 

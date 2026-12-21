@@ -606,7 +606,19 @@ pmix_status_t pmix_iof_setup_stdin_read(int fd, pmix_proc_t procs[], size_t npro
      * isn't built to deal with that case (same with almost all other
      * unix text utils).
      */
-    if (0 != fd) {
+#ifdef _WIN32
+    /* The concern above does not apply on Windows: O_NONBLOCK on a CRT
+     * descriptor is pure per-process bookkeeping in the compat layer
+     * (Windows anonymous pipes have no shared non-blocking state), so
+     * marking our own stdin cannot leak to anyone else in the pipeline.
+     * And we need it: stdin is read from a timer there (see
+     * pmix_iof_fd_always_ready), and without the mark a read on an
+     * empty pipe would block the progress thread until the writer
+     * produced data or closed. */
+#else
+    if (0 != fd)
+#endif
+    {
         if (0 > (flags = fcntl(fd, F_GETFL, 0))) {
             pmix_output(pmix_client_globals.iof_output,
                         "[%s:%d]: fcntl(F_GETFL) failed with errno=%d\n",
@@ -2768,6 +2780,17 @@ void pmix_iof_write_handler(int sd, short args, void *cbdata)
                 /* leave the write event running so it will call us again
                  * when the fd is ready.
                  */
+#ifdef _WIN32
+                /* the compat layer's nonblocking pipe writes (PIPE_NOWAIT)
+                 * report a full pipe as EAGAIN: ordinary back pressure,
+                 * not a stuck descriptor - poll again shortly instead of
+                 * spinning, and do not count it against the retries */
+                if (EAGAIN == errno && wev->always_writable) {
+                    wev->tv.tv_sec = 0;
+                    wev->tv.tv_usec = PMIX_IOF_WIN32_POLL_USEC;
+                    goto NEXT_CALL;
+                }
+#endif
                 wev->numtries++;
                 if (PMIX_IOF_MAX_RETRIES < wev->numtries) {
                     /* give up */
@@ -2799,10 +2822,16 @@ void pmix_iof_write_handler(int sd, short args, void *cbdata)
              * when the fd is ready
              */
             wev->numtries = 0;
+#ifdef _WIN32
+            wev->tv.tv_usec = 0; /* data moved: no back-off */
+#endif
             goto NEXT_CALL;
         }
         PMIX_RELEASE(output);
         wev->numtries = 0;
+#ifdef _WIN32
+        wev->tv.tv_usec = 0; /* data moved: no back-off */
+#endif
 
         total_written += num_written;
         if (wev->always_writable && (PMIX_IOF_SINK_BLOCKSIZE <= total_written)) {
@@ -3306,6 +3335,15 @@ void pmix_iof_read_local_handler(int sd, short args, void *cbdata)
 
         /* non-blocking, retry */
         if (EAGAIN == errno || EINTR == errno) {
+#ifdef _WIN32
+            /* timer-driven descriptor with nothing to read: come back
+             * after a short poll interval instead of on the very next
+             * loop pass, which would spin the progress thread */
+            if (rev->always_readable) {
+                rev->tv.tv_sec = 0;
+                rev->tv.tv_usec = PMIX_IOF_WIN32_POLL_USEC;
+            }
+#endif
             PMIX_IOF_READ_ACTIVATE(rev);
             return;
         }
@@ -3321,6 +3359,11 @@ void pmix_iof_read_local_handler(int sd, short args, void *cbdata)
     } else {
         bo.bytes = (char *) data;
         bo.size = numbytes;
+#ifdef _WIN32
+        /* data flowed: drain the rest without delay */
+        rev->tv.tv_sec = 0;
+        rev->tv.tv_usec = 0;
+#endif
     }
 
     /* if this is stdout or stderr of a child, then just output it */
